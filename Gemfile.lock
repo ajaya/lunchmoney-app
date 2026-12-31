@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    lunchmoney-ruby (2.9.1)
+    lunchmoney-ruby (2.9.2)
       dotenv (~> 3.2)
       lunchmoney-sdk-ruby (~> 2.9, >= 2.9.1)
       mcp (~> 1.15)
@@ -161,7 +161,7 @@ CHECKSUMS
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1
   json_schemer (2.5.0) sha256=2f01fb4cce721a4e08dd068fc2030cffd0702a7f333f1ea2be6e8991f00ae396
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
-  lunchmoney-ruby (2.9.1)
+  lunchmoney-ruby (2.9.2)
   lunchmoney-sdk-ruby (2.9.1) sha256=2aa8e9141e54912b48bb56276cf2e66e04e27e287119159d7500ef930e3b2ade
   mcp (1.15.0) sha256=167896434b0ef508caaad24002661bf48ad7196f84695c8f8fb9b65ef58c3f42
   method_source (1.1.0) sha256=181301c9c45b731b4769bc81e8860e72f9161ad7d66dd99103c9ab84f560f5c5

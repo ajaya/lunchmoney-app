@@ -162,7 +162,8 @@ module LunchMoneyApp
       warn "#{dim}Ruby:#{reset}       #{RbConfig.ruby}"
       warn "#{dim}Version:#{reset}    #{RUBY_VERSION}"
       warn "#{dim}Gem path:#{reset}   #{Gem.dir}"
-      warn "#{dim}Bundle:#{reset}     #{ENV.fetch("BUNDLE_GEMFILE", "#{Bundler.root}/Gemfile")}"
+      # An installed gem runs without Bundler, so there may be no bundle to show.
+      warn "#{dim}Bundle:#{reset}     #{ENV["BUNDLE_GEMFILE"]}" if ENV["BUNDLE_GEMFILE"]
     end
   end
 end

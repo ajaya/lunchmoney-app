@@ -36,3 +36,14 @@ jobs:
 
       - name: Build gem
         run: gem build *.gemspec
+
+      # Install the built gem outside the bundle, as a user would, and start the MCP server over stdio.
+      - name: Smoke-test the installed gem
+        run: |
+          export GEM_HOME="$RUNNER_TEMP/gems" GEM_PATH="$RUNNER_TEMP/gems"
+          gem install --no-document ./lunchmoney-ruby-*.gem
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            | env -u BUNDLE_GEMFILE -u RUBYOPT LUNCHMONEY_API_TOKEN=ci LUNCHMONEY_CONFIG_DIR="$RUNNER_TEMP/cfg" \
+                LUNCHMONEY_CACHE_DB_PATH="$RUNNER_TEMP/cfg/cache.sqlite3" "$GEM_HOME/bin/lunchmoney" server \
+            | grep -q '"serverInfo"'
+          env -u BUNDLE_GEMFILE -u RUBYOPT "$GEM_HOME/bin/lunchmoney" help > /dev/null

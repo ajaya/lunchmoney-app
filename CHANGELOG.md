@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.2] - 2026-12-30
+
+### Fixed
+
+- `lunchmoney server` crashed when run from the installed gem: its banner referred to Bundler, which an
+  installed gem does not load.
+
+### Added
+
+- CI installs the built gem outside the bundle and starts the MCP server, so an installed-gem failure
+  fails CI.
+
 ## [2.9.1] - 2026-12-30
 
 First release on RubyGems.

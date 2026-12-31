@@ -14,7 +14,6 @@ Gem::Specification.new do |spec|
 
   spec.metadata = {
     "homepage_uri"    => spec.homepage,
-    "source_code_uri" => "https://github.com/ajaya/lunchmoney-app",
     "changelog_uri"   => "https://github.com/ajaya/lunchmoney-app/blob/main/CHANGELOG.md",
     "bug_tracker_uri" => "https://github.com/ajaya/lunchmoney-app/issues",
     "rubygems_mfa_required" => "true"
