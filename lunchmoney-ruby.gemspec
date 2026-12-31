@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.description   = "A Model Context Protocol server and Thor CLI for the Lunch Money personal finance API."
   spec.homepage      = "https://github.com/ajaya/lunchmoney-ruby"
   spec.license       = "MIT"
-  spec.required_ruby_version = ">= 3.3"
+  spec.required_ruby_version = ">= 3.4"
 
   spec.metadata = {
     "homepage_uri"    => spec.homepage,
@@ -23,24 +23,23 @@ Gem::Specification.new do |spec|
   spec.bindir        = "bin"
   spec.executables   = ["lunchmoney"]
 
-  spec.add_dependency "zeitwerk", "~> 2.7"
-  spec.add_dependency "dotenv",   "~> 3.1"
-  spec.add_dependency "thor",     "~> 1.3"
-  spec.add_dependency "sequel",   "~> 5.87"
-  spec.add_dependency "sqlite3",  "~> 2.6"
-  spec.add_dependency "terminal-table", "~> 3.0"
+  spec.add_dependency "zeitwerk", "~> 2.8"
+  spec.add_dependency "dotenv",   "~> 3.2"
+  spec.add_dependency "thor",     "~> 1.5"
+  spec.add_dependency "sequel",   "~> 5.111"
+  spec.add_dependency "sqlite3",  "~> 2.12"
+  spec.add_dependency "terminal-table", "~> 4.1"
   spec.add_dependency "tty-pager",      "~> 0.14"
-  spec.add_dependency "rack",    "~> 3.1"
-  spec.add_dependency "rackup",  "~> 2.2"
-  spec.add_dependency "webrick", "~> 1.9"
-  spec.add_dependency "mcp",    ">= 0.8.0"
+  spec.add_dependency "rack",   "~> 3.2"
+  spec.add_dependency "puma",   "~> 8.2"
+  spec.add_dependency "mcp",    "~> 1.15"
   spec.add_dependency "lunchmoney-sdk-ruby"
 
-  spec.add_development_dependency "minitest",           "~> 5.25"
-  spec.add_development_dependency "minitest-reporters", "~> 1.7"
-  spec.add_development_dependency "mocha",              "~> 2.7"
-  spec.add_development_dependency "webmock",            "~> 3.24"
-  spec.add_development_dependency "rake",               "~> 13.2"
-  spec.add_development_dependency "pry"
+  spec.add_development_dependency "minitest",           "~> 6.1"
+  spec.add_development_dependency "minitest-reporters", "~> 1.8"
+  spec.add_development_dependency "mocha",              "~> 4.0"
+  spec.add_development_dependency "webmock",            "~> 6.0"
+  spec.add_development_dependency "rake",               "~> 13.4"
+  spec.add_development_dependency "pry",                "~> 0.16"
 
 end

@@ -80,13 +80,13 @@ end
 
 **Serialization** — `LunchMoneyApp::Tool.serialize` converts SDK model objects to plain hashes with **string keys**. This is used by both MCP tool handlers (via `text_response`) and CLI output formatting.
 
-**MCP server** — uses the official `mcp` gem (`modelcontextprotocol/ruby-sdk`). `LunchMoneyApp::Server.build` creates an `MCP::Server` with all tools. `LunchMoneyApp::Server.run` supports two transports: **stdio** (default, JSON-RPC over stdin/stdout) and **HTTP** (`--http` flag, StreamableHTTPTransport via Rack/WEBrick on `/mcp`). The `LunchMoneyApp::Tool` base class provides a `.tool` DSL that internally creates `MCP::Tool.define` instances.
+**MCP server** — uses the official `mcp` gem (`modelcontextprotocol/ruby-sdk`). `LunchMoneyApp::Server.build` creates an `MCP::Server` with all tools. `LunchMoneyApp::Server.run` supports two transports: **stdio** (default, JSON-RPC over stdin/stdout) and **HTTP** (`--http` flag, stateless `StreamableHTTPTransport` with JSON responses, served by Puma on `127.0.0.1:<port>/mcp`). HTTP mode keeps no sessions (MCP 2026-07-28 stateless lifecycle; older clients' `initialize` still works but gets no `Mcp-Session-Id`). Don't switch it back to stateful: the tools need no server-to-client messages, and stateful sessions caused the "Invalid session ID" failures (sessions lost on restart, or when an SSE stream dropped). `test/server_test.rb` covers this. The `LunchMoneyApp::Tool` base class provides a `.tool` DSL that internally creates `MCP::Tool.define` instances.
 
 **CLI output** — all CLI commands use `Cli::Output` for rendering. It handles serialization, optional `--resolve` expansion, JSON vs human-readable routing, and pagination via `tty-pager` (when stdout is a TTY). Human-readable output uses `terminal-table` for tabular data. All commands support `--json` for agent-friendly output. Transaction list defaults to last 30 days, sorted by date descending. Use `::Terminal::Table` (root scope) inside Thor subclasses to avoid collision with `Thor::Shell::Terminal`.
 
 **API caching** — `Api::Base` provides `cached(id, *path, fetch: false)` for looking up cached records. The `path` args drill into the cached data (e.g. `cached(42, "name")`). With `fetch: true`, a cache miss triggers an API call to populate the cache. Used by CLI formatters to resolve foreign keys (category names, account names) inline.
 
-**Testing** — MiniTest + Mocha. Tests exist at three levels:
+**Testing** — Minitest 6 + Mocha 4. Tests exist at three levels (plus `test/server_test.rb` for the HTTP app):
 - `test/api/*` — tests the shared backend with a mock client
 - `test/tools/*` — tests MCP tool handlers via `MCP::Server.handle` (JSON-RPC)
 - `test/cli/*` — tests CLI commands with `Thor.start` and captured stdout

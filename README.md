@@ -21,11 +21,11 @@ cd lunchmoney-ruby
 
 ### Installing Ruby
 
-Install Ruby 3.4.8 with [rv](https://github.com/jdx/rv):
+Install Ruby 4.0.10 with [rv](https://github.com/jdx/rv):
 
 ```bash
 brew install rv
-rv install 3.4.8
+rv install 4.0.10
 ruby -v                  # verify
 bundle install
 ```
@@ -57,7 +57,7 @@ bundle exec ruby bin/lunchmoney login <TOKEN>
 Set up an alias for convenience:
 
 ```bash
-alias lunchmoney='rv run --ruby 3.4.8 ruby /path/to/lunchmoney-ruby/bin/lunchmoney'
+alias lunchmoney='rv run --ruby 4.0.10 ruby /path/to/lunchmoney-ruby/bin/lunchmoney'
 ```
 
 ```bash
@@ -132,7 +132,7 @@ Without `--resolve`, transactions contain bare IDs like `"category_id": 42`. Wit
 | **user** | |
 | `user me` | Show the current authenticated user |
 | **server** | |
-| `server start` | Start the MCP server (JSON-RPC over stdio) |
+| `server start` | Start the MCP server (stdio, or `--http` for Streamable HTTP) |
 | `server config` | Print MCP configuration snippets for Claude |
 
 ## MCP server
@@ -143,8 +143,18 @@ Start the server over stdio:
 bundle exec ruby bin/lunchmoney server
 
 # Or with rv:
-rv run --ruby 3.4.8 ruby bin/lunchmoney server
+rv run --ruby 4.0.10 ruby bin/lunchmoney server
 ```
+
+Or over HTTP at `http://127.0.0.1:9292/mcp` (`--port` to change it):
+
+```bash
+bundle exec ruby bin/lunchmoney server --http
+```
+
+The HTTP server is stateless (MCP 2026-07-28 stateless lifecycle): it issues no `Mcp-Session-Id`,
+so restarting it never strands a connected client. It runs on Puma, listens on loopback only, and
+rejects requests whose `Host` is not a loopback address.
 
 ### Claude Code / Claude Desktop
 
@@ -154,7 +164,7 @@ Generate a ready-to-paste config snippet with resolved paths and your current to
 bundle exec ruby bin/lunchmoney server config --claude
 
 # Or with rv:
-rv run --ruby 3.4.8 ruby bin/lunchmoney server config --claude
+rv run --ruby 4.0.10 ruby bin/lunchmoney server config --claude
 ```
 
 This outputs JSON blocks for Claude Code, Claude Desktop, and Docker. Copy the relevant snippet into:
@@ -172,7 +182,7 @@ If you prefer to configure manually, here is a minimal example:
       "args": [
         "run",
         "--ruby",
-        "3.4.8",
+        "4.0.10",
         "ruby",
         "/path/to/lunchmoney-ruby/bin/lunchmoney",
         "server"

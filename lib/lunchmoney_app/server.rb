@@ -43,23 +43,36 @@ module LunchMoneyApp
       transport.open
     end
 
-    def self.start_http(server, port)
-      require "rack"
-      require "webrick"
-
-      transport = MCP::Server::Transports::StreamableHTTPTransport.new(server)
+    # Stateless Streamable HTTP (MCP 2026-07-28 stateless lifecycle, SEP-2575). The server keeps no
+    # sessions: every POST carries all it needs and gets one JSON response. Older clients that still
+    # send `initialize` are answered without an Mcp-Session-Id, so a restart or a lost SSE stream can
+    # no longer leave a client holding a session ID the server has forgotten ("Invalid session ID").
+    # The tools are request/response only, with no server-to-client messages, so nothing needs a session.
+    def self.http_app(server)
+      transport = MCP::Server::Transports::StreamableHTTPTransport.new(
+        server,
+        stateless: true,
+        enable_json_response: true
+      )
       server.transport = transport
 
-      app = ->(env) { transport.handle_request(Rack::Request.new(env)) }
+      Rack::Builder.new { map("/mcp") { run transport } }.to_app
+    end
 
-      require "rackup/handler/webrick"
-      Rackup::Handler::WEBrick.run(
-        Rack::Builder.new { map("/mcp") { run app } },
-        Host: "127.0.0.1",
-        Port: port,
-        Logger: WEBrick::Log.new($stderr, WEBrick::Log::WARN),
-        AccessLog: []
-      )
+    def self.start_http(server, port)
+      require "rack"
+      require "puma"
+      require "puma/configuration"
+      require "puma/launcher"
+
+      app = http_app(server)
+      config = Puma::Configuration.new({ config_files: ["-"] }) do |c|
+        c.bind "tcp://127.0.0.1:#{port}"
+        c.app app
+        c.threads 0, 5
+        c.quiet
+      end
+      Puma::Launcher.new(config, log_writer: Puma::LogWriter.new($stderr, $stderr)).run
     end
 
     private_class_method :start_stdio, :start_http

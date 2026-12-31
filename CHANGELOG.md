@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- HTTP MCP server: calls no longer fail with "Invalid session ID". mcp 0.8 under WEBrick dropped
+  each session about 30 seconds after the client opened its SSE stream, and then answered 400
+  instead of 404, so clients never re-initialized. The server is now stateless and issues no sessions.
+
+### Changed
+
+- MCP: `mcp` 0.8 → 1.15 (protocol 2026-07-28; older protocol versions still negotiate). The HTTP
+  transport is stateless with JSON responses and rejects non-loopback `Host` headers (DNS rebinding protection).
+- HTTP server: Puma 8 replaces WEBrick and rackup.
+- Ruby 4.0.10 (`mise.toml`, `.ruby-version`, Dockerfile, CI); gemspec requires Ruby >= 3.4.
+- Dependencies updated to their latest releases, including minitest 6, mocha 4, webmock 6 and terminal-table 4.
+
 ## [2.9.0] - 2026-03-12
 
 ### Added
