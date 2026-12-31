@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "thor"
+require "fileutils"
 
 module LunchMoneyApp
   module Cli
@@ -14,7 +15,8 @@ module LunchMoneyApp
         Save your Lunch Money API token for future CLI use.
         Get your token from https://my.lunchmoney.app/developers
 
-        The token is written to .env.local in the project root.
+        From a git checkout the token is written to the checkout's .env.local; an installed
+        gem writes it to ~/.config/lunchmoney/.env (or $LUNCHMONEY_CONFIG_DIR/.env).
       DESC
       def login(token)
         LunchMoney.configure { |c| c.access_token = token }
@@ -24,7 +26,7 @@ module LunchMoneyApp
         name  = user.to_hash[:name]
         email = user.to_hash[:email]
         out.render({ name: name, email: email },
-               "Logged in as #{name} (#{email}). Token saved to .env.local")
+               "Logged in as #{name} (#{email}). Token saved to #{env_local_path}")
       rescue => e
         abort "Login failed: #{e.message}"
       end
@@ -35,7 +37,7 @@ module LunchMoneyApp
           contents = File.read(env_local_path)
           contents.sub!(/^LUNCHMONEY_API_TOKEN=.*$/, "LUNCHMONEY_API_TOKEN=your_token_here")
           File.write(env_local_path, contents)
-          puts "Token removed from .env.local"
+          puts "Token removed from #{env_local_path}"
         else
           puts "No saved token found."
         end
@@ -97,17 +99,18 @@ module LunchMoneyApp
             File.write(path, contents.chomp + "\n#{line}\n")
           end
         else
+          FileUtils.mkdir_p(File.dirname(path), mode: 0o700)
           File.write(path, "#{line}\n")
         end
         File.chmod(0o600, path)
       end
 
       def self.env_local_path
-        File.join(project_root, ".env.local")
+        LunchMoneyApp::Paths.token_file
       end
 
       def self.project_root
-        File.expand_path("../../..", __dir__)
+        LunchMoneyApp::Paths.root
       end
 
       def self.resolve_token

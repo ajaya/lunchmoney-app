@@ -4,4 +4,4 @@ source "https://rubygems.org"
 
 gemspec
 
-gem "lunchmoney-sdk-ruby", github: "ajaya/lunchmoney-sdk-ruby"
+# For local SDK development: gem "lunchmoney-sdk-ruby", path: "../lunchmoney-sdk-ruby"

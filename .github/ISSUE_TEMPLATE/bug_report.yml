@@ -1,0 +1,28 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Never paste an API token.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: lunchmoney-ruby version
+      placeholder: "2.9.1"
+    validations:
+      required: true
+  - type: input
+    id: ruby
+    attributes:
+      label: Ruby version and OS
+      placeholder: "ruby 4.0.10, macOS 26"

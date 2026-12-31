@@ -2,11 +2,17 @@
 # frozen_string_literal: true
 
 root = File.expand_path("..", __dir__)
-ENV["BUNDLE_GEMFILE"] ||= File.join(root, "Gemfile")
+# A git checkout runs under its own bundle; an installed gem uses the gems RubyGems resolved.
+if File.file?(File.join(root, "Gemfile"))
+  ENV["BUNDLE_GEMFILE"] ||= File.join(root, "Gemfile")
+  require "bundler/setup"
+end
 
-require "bundler/setup"
+$LOAD_PATH.unshift File.join(root, "lib")
+require "lunchmoney_app"
+
 require "dotenv"
-Dotenv.load(File.join(root, ".env.local"), File.join(root, ".env"))
+Dotenv.load(*LunchMoneyApp::Paths.env_files)
 
 require "json"
 require "thor"
@@ -24,8 +30,6 @@ db = Sequel.sqlite
 end
 Sequel::Model.db = db
 
-$LOAD_PATH.unshift File.join(root, "lib")
-require "lunchmoney_app"
 LunchMoneyApp.eager_load!
 
 $0 = "lunchmoney"

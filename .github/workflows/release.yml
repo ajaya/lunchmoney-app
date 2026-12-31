@@ -1,5 +1,8 @@
 name: Release
 
+# Push a tag such as v2.9.1 (matching the gemspec version) to publish.
+# RubyGems trusted publishing (OIDC): no API key is stored. Configure the publisher on the gem's
+# rubygems.org page: this repository, workflow release.yml, environment "release".
 on:
   push:
     tags: ["v*"]
@@ -8,24 +11,51 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # RubyGems trusted publishing
 
     steps:
       - uses: actions/checkout@v7.0.1
-
-      - name: Clone SDK dependency
-        run: git clone https://github.com/ajaya/lunchmoney-sdk-ruby.git ../lunchmoney-sdk-ruby
 
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.0.10"
           bundler-cache: true
 
-      - name: Build gem
-        run: gem build lunchmoney-ruby.gemspec
+      - name: Check the tag matches the gemspec version
+        id: gem
+        run: |
+          name=$(ruby -e 'print Gem::Specification.load(Dir["*.gemspec"].first).name')
+          version=$(ruby -e 'print Gem::Specification.load(Dir["*.gemspec"].first).version')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match gemspec version $version"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if curl -fsS -o /dev/null "https://rubygems.org/api/v2/rubygems/$name/versions/$version.json"; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::$name $version is already on RubyGems; skipping the push"
+          fi
+
+      - name: Run tests
+        run: bundle exec rake test
 
       - name: Publish to RubyGems
-        run: gem push lunchmoney-ruby-*.gem
+        if: steps.gem.outputs.already_published != 'true'
+        uses: rubygems/release-gem@v1
+
+      - name: Create the GitHub release
         env:
-          GEM_HOST_API_KEY: ${{ secrets.GEM_HOST_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists"
+            exit 0
+          fi
+          gem build *.gemspec
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes *.gem

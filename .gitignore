@@ -1,6 +1,5 @@
 .env.local
 .ruby-version
-Gemfile.lock
 
 # Ruby / Bundler
 /.bundle/

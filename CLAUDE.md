@@ -23,7 +23,7 @@ docker compose up --build
 
 Copy `.env.local` from `.env` and set `LUNCHMONEY_API_TOKEN` (obtain from https://my.lunchmoney.app/developers). `.env.local` is gitignored and loaded last, overriding `.env` defaults. Other configurable variables: `LUNCHMONEY_API_BASE_URL` (defaults to `https://dev.lunchmoney.app/v2`), `LUNCHMONEY_CACHE_DB_PATH`, `LUNCHMONEY_LOG_LEVEL`, `LUNCHMONEY_LOG_OUTPUT`.
 
-The CLI can also authenticate via `lunchmoney login <TOKEN>`, which writes the token to `.env.local` in the project root. `lunchmoney logout` resets it to the placeholder value.
+The CLI can also authenticate via `lunchmoney login <TOKEN>`. From a checkout (a Gemfile next to `bin/`) it writes the checkout's `.env.local`; an installed gem writes `~/.config/lunchmoney/.env` (`$LUNCHMONEY_CONFIG_DIR`, `$XDG_CONFIG_HOME`). `LunchMoneyApp::Paths` owns this logic and the dotenv load order. `lunchmoney logout` resets the token to the placeholder value.
 
 ## Architecture
 
@@ -103,4 +103,8 @@ The client talks to the Lunch Money v2 REST API via the `lunchmoney-sdk-ruby` ge
 
 ## SDK dependency
 
-The `lunchmoney-sdk-ruby` gem (GitHub: `ajaya/lunchmoney-sdk-ruby`) provides auto-generated API client classes under the `LunchMoney::` namespace. This project's `LunchMoneyApp::Api::*` classes wrap them. The Gemfile points to GitHub: `gem "lunchmoney-sdk-ruby", github: "ajaya/lunchmoney-sdk-ruby"`. For local SDK development, temporarily switch to `path: "../lunchmoney-sdk-ruby"`.
+The `lunchmoney-sdk-ruby` gem (GitHub: `ajaya/lunchmoney-sdk-ruby`) provides auto-generated API client classes under the `LunchMoney::` namespace. This project's `LunchMoneyApp::Api::*` classes wrap them. It comes from RubyGems (the gemspec requires `~> 2.9, >= 2.9.1`); `Gemfile.lock` is committed. For local SDK development, temporarily add `gem "lunchmoney-sdk-ruby", path: "../lunchmoney-sdk-ruby"` to the Gemfile.
+
+## Releasing
+
+Bump `lib/lunchmoney_app/version.rb`, move the CHANGELOG **Unreleased** entries under the new version, commit, then push a `vX.Y.Z` tag. `.github/workflows/release.yml` publishes through RubyGems trusted publishing (no API key) and creates the GitHub release. Release the SDK first when the app needs a new SDK version.

@@ -1,5 +1,7 @@
 # lunchmoney-ruby
 
+[![CI](https://github.com/ajaya/lunchmoney-app/actions/workflows/ci.yml/badge.svg)](https://github.com/ajaya/lunchmoney-app/actions/workflows/ci.yml) [![Gem Version](https://img.shields.io/gem/v/lunchmoney-ruby)](https://rubygems.org/gems/lunchmoney-ruby) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 MCP server and CLI for the [Lunch Money](https://lunchmoney.app) personal finance API.
 
 - **CLI** — human-friendly Thor commands for managing transactions, categories, accounts, and more
@@ -15,33 +17,26 @@ Both interfaces share a common backend, so every operation is available in both 
 ## Installation
 
 ```bash
-git clone https://github.com/ajaya/lunchmoney-ruby.git
-cd lunchmoney-ruby
+gem install lunchmoney-ruby
+lunchmoney login <TOKEN>     # saves the token to ~/.config/lunchmoney/.env
+lunchmoney user me
 ```
 
-### Installing Ruby
+The installed gem keeps its settings in `~/.config/lunchmoney/` (or `$XDG_CONFIG_HOME/lunchmoney`, or
+`$LUNCHMONEY_CONFIG_DIR`). Environment variables always take precedence.
 
-Install Ruby 4.0.10 with [rv](https://github.com/jdx/rv):
+### From a checkout
 
 ```bash
-brew install rv
-rv install 4.0.10
-ruby -v                  # verify
+git clone https://github.com/ajaya/lunchmoney-app.git
+cd lunchmoney-app
+mise install             # Ruby 4.0.10, from mise.toml
 bundle install
-```
-
-## Configuration
-
-```bash
-cp .env .env.local
-# Edit .env.local and set LUNCHMONEY_API_TOKEN
-```
-
-Or authenticate via the CLI:
-
-```bash
+cp .env .env.local       # then set LUNCHMONEY_API_TOKEN, or:
 bundle exec ruby bin/lunchmoney login <TOKEN>
 ```
+
+From a checkout, `login` writes the checkout's `.env.local` instead of the config directory.
 
 ### Environment variables
 
@@ -57,7 +52,7 @@ bundle exec ruby bin/lunchmoney login <TOKEN>
 Set up an alias for convenience:
 
 ```bash
-alias lunchmoney='rv run --ruby 4.0.10 ruby /path/to/lunchmoney-ruby/bin/lunchmoney'
+alias lunchmoney='mise exec -C /path/to/lunchmoney-app -- ruby /path/to/lunchmoney-app/bin/lunchmoney'  # checkout only
 ```
 
 ```bash
@@ -142,8 +137,8 @@ Start the server over stdio:
 ```bash
 bundle exec ruby bin/lunchmoney server
 
-# Or with rv:
-rv run --ruby 4.0.10 ruby bin/lunchmoney server
+# Or, with the gem installed:
+lunchmoney server
 ```
 
 Or over HTTP at `http://127.0.0.1:9292/mcp` (`--port` to change it):
@@ -164,7 +159,7 @@ Generate a ready-to-paste config snippet with resolved paths and your current to
 bundle exec ruby bin/lunchmoney server config --claude
 
 # Or with rv:
-rv run --ruby 4.0.10 ruby bin/lunchmoney server config --claude
+lunchmoney server config --claude
 ```
 
 This outputs JSON blocks for Claude Code, Claude Desktop, and Docker. Copy the relevant snippet into:

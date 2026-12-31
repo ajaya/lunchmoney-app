@@ -4,22 +4,35 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["3.4", "4.0.10"]
 
     steps:
       - uses: actions/checkout@v7.0.1
-
-      - name: Clone SDK dependency
-        run: git clone https://github.com/ajaya/lunchmoney-sdk-ruby.git ../lunchmoney-sdk-ruby
-
-      - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "4.0.10"
+          persist-credentials: false
+
+      - name: Set up Ruby ${{ matrix.ruby-version }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
           bundler-cache: true
 
       - name: Run tests
         run: bundle exec rake test
+
+      - name: Build gem
+        run: gem build *.gemspec

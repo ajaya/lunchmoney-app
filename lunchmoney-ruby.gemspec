@@ -8,18 +8,19 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Ajaya Agrawalla"]
   spec.summary       = "MCP server and CLI for the Lunch Money API"
   spec.description   = "A Model Context Protocol server and Thor CLI for the Lunch Money personal finance API."
-  spec.homepage      = "https://github.com/ajaya/lunchmoney-ruby"
+  spec.homepage      = "https://github.com/ajaya/lunchmoney-app"
   spec.license       = "MIT"
   spec.required_ruby_version = ">= 3.4"
 
   spec.metadata = {
     "homepage_uri"    => spec.homepage,
-    "source_code_uri" => "https://github.com/ajaya/lunchmoney-ruby",
-    "changelog_uri"   => "https://github.com/ajaya/lunchmoney-ruby/blob/main/CHANGELOG.md",
-    "bug_tracker_uri" => "https://github.com/ajaya/lunchmoney-ruby/issues"
+    "source_code_uri" => "https://github.com/ajaya/lunchmoney-app",
+    "changelog_uri"   => "https://github.com/ajaya/lunchmoney-app/blob/main/CHANGELOG.md",
+    "bug_tracker_uri" => "https://github.com/ajaya/lunchmoney-app/issues",
+    "rubygems_mfa_required" => "true"
   }
 
-  spec.files         = Dir["lib/**/*.rb", "bin/*", "LICENSE", "README.md", "CHANGELOG.md", "CLAUDE.md"]
+  spec.files         = Dir["lib/**/*.rb", "bin/*", "LICENSE", "README.md", "CHANGELOG.md"]
   spec.bindir        = "bin"
   spec.executables   = ["lunchmoney"]
 
@@ -33,7 +34,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "rack",   "~> 3.2"
   spec.add_dependency "puma",   "~> 8.2"
   spec.add_dependency "mcp",    "~> 1.15"
-  spec.add_dependency "lunchmoney-sdk-ruby"
+  spec.add_dependency "lunchmoney-sdk-ruby", "~> 2.9", ">= 2.9.1"
 
   spec.add_development_dependency "minitest",           "~> 6.1"
   spec.add_development_dependency "minitest-reporters", "~> 1.8"
