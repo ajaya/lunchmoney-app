@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 require "zeitwerk"
+require_relative "lunchmoney_app/version"
 
 module LunchMoneyApp
-  VERSION = "2.9.0"
-
   class << self
     def loader
       @loader ||= begin
         loader = Zeitwerk::Loader.new
         loader.inflector.inflect("lunchmoney_app" => "LunchMoneyApp")
         loader.push_dir(File.expand_path("..", __FILE__))
+        loader.ignore(File.expand_path("lunchmoney_app/version.rb", __dir__))
         loader.setup
         loader
       end

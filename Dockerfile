@@ -9,7 +9,7 @@ RUN apt-get update -qq && \
 
 # Install gems
 COPY Gemfile Gemfile.lock* lunchmoney-ruby.gemspec ./
-COPY lib/lunchmoney_app.rb lib/lunchmoney_app.rb
+COPY lib/lunchmoney_app/version.rb lib/lunchmoney_app/version.rb
 RUN bundle config set --local without 'development test' && bundle install
 
 # Copy application code

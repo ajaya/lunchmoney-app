@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "lib/lunchmoney_app"
+require_relative "lib/lunchmoney_app/version"
 
 Gem::Specification.new do |spec|
   spec.name          = "lunchmoney-ruby"
